@@ -1,16 +1,15 @@
-<img id="photo">
-
-<div id="cake">
-    <div class="candle" id="c1"><div class="flame"></div></div>
-    <div class="candle" id="c2"><div class="flame"></div></div>
-    <div class="candle" id="c3"><div class="flame"></div></div>
-</div>
-
-<h2 id="msg">Blow the candles 🎂</h2>
-
-<button id="startBtn">🎤 Start</button>
-<button onclick="uploadPhoto()">📸 Upload Photo</button>
-<button onclick="startCamera()">🎥 Record</button>
-<button onclick="share()">📲 Share</button>
-
-<video id="video" autoplay></video>
+navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+  const audioContext = new AudioContext();
+  const analyser = audioContext.createAnalyser();
+  analyser.fftSize = 256;
+  const dataArray = new Uint8Array(analyser.frequencyBinCount);
+  const source = audioContext.createMediaStreamSource(stream);
+  source.connect(analyser);
+  function checkBlow() {
+    analyser.getByteFrequencyData(dataArray);
+    const volume = dataArray.reduce((a, b) => a + b) / dataArray.length;
+    if (volume > THRESHOLD) blowCandle(); // Extinguish one by one
+    requestAnimationFrame(checkBlow);
+  }
+  checkBlow();
+});
